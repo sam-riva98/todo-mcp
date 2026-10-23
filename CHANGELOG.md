@@ -1,0 +1,16 @@
+# Changelog
+
+Formato: [Keep a Changelog](https://keepachangelog.com/it/1.1.0/); versioni [SemVer](https://semver.org/lang/it/).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-10-23
+
+### Aggiunto
+- Server MCP (stdio) con i tool `aggiungi_task`, `lista_task`, `lista_categorie`, `chiudi_task`,
+  `aggiorna_task`, `riapri_task`, `elimina_task`, `dashboard`.
+- Dashboard web su `localhost:8765`, con finestra dedicata (`--app`).
+- Plugin `todo-panel` per Claude Code (pannello laterale, comando `/todo`).
+
+[Unreleased]: https://github.com/sam-riva98/todo-mcp/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/sam-riva98/todo-mcp/releases/tag/v0.1.0

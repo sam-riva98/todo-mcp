@@ -99,7 +99,7 @@ altrimenti si apre una scheda del browser predefinito.
 
 ```bash
 brew install uv
-mkdir -p ~/progetti && unzip todo-mcp.zip -d ~/progetti/todo-mcp
+git clone https://github.com/sam-riva98/todo-mcp.git ~/progetti/todo-mcp
 claude mcp add --scope user todo -- uv run --script ~/progetti/todo-mcp/todo_mcp.py
 claude plugin marketplace add ~/progetti/todo-mcp/claude-code-panel
 claude plugin install todo-panel@todo-local --scope user
@@ -116,3 +116,19 @@ assoluto di `uv` (da `which uv`, di solito `/opt/homebrew/bin/uv`):
 ```
 
 Il database sta in `~/.todo-mcp/todo.db`.
+
+## Sviluppo
+
+- `main` è sempre funzionante: è la versione che usano Claude Desktop e Claude Code.
+  Le modifiche piccole vanno direttamente su `main`; quelle lunghe o rischiose su un branch
+  (`feat/...`, `fix/...`) da unire con una PR, così la CI gira prima del merge.
+- La CI (GitHub Actions) controlla `todo_mcp.py` con ruff, la sintassi e i JSON del plugin.
+- Ogni modifica rilevante va in `CHANGELOG.md` sotto *Unreleased*.
+- Release: sposta le voci sotto una nuova versione nel changelog, aggiorna `version` in
+  `claude-code-panel/.claude-plugin/plugin.json` se il pannello è cambiato, poi
+
+  ```bash
+  git tag -a vX.Y.Z -m "vX.Y.Z" && git push --follow-tags
+  gh release create vX.Y.Z --notes-from-tag
+  ```
+- Bug e idee: Issues del repo (o, ovviamente, `aggiungi_task` con categoria "todo-mcp").

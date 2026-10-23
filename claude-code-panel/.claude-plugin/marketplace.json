@@ -1,0 +1,5 @@
+{
+  "name": "todo-local",
+  "owner": { "name": "Samuele Riva" },
+  "plugins": [{ "name": "todo-panel", "source": "./" }]
+}

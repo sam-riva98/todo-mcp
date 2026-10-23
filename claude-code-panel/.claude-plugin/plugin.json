@@ -1,0 +1,6 @@
+{
+  "name": "todo-panel",
+  "version": "0.1.0",
+  "description": "Pannello laterale con i TODO aperti del progetto corrente (server todo-mcp su localhost:8765)",
+  "types": "./types/index.d.ts"
+}

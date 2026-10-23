@@ -1,0 +1,118 @@
+# todo-mcp
+
+Lista personale delle attività, condivisa tra **Claude Desktop**, **Claude Code** e una **dashboard web**.
+
+- `todo_mcp.py` — server MCP (stdio) + dashboard web in background
+- `dashboard.html` — pagina della dashboard
+- Dati: SQLite in `%USERPROFILE%\.todo-mcp\todo.db` (unico per tutti i client)
+- Runtime: [uv](https://docs.astral.sh/uv/); le dipendenze (`mcp<2`, `starlette`, `uvicorn`) sono dichiarate
+  in testa allo script e uv crea l'ambiente da solo al primo avvio
+
+## Uso dalle chat
+
+| Cosa dici | Tool |
+|---|---|
+| "Metti a piano per il progetto X: scrivere i test, priorità alta, entro venerdì" | `aggiungi_task` |
+| "Cosa ho da fare?" / "Task aperti su X" / "Solo gli urgenti" | `lista_task` |
+| "Quali categorie ho?" | `lista_categorie` |
+| "Chiudi il task 12" / "Ho finito i test di X" | `chiudi_task` |
+| "Il 7 passalo a urgente, scadenza venerdì" / "Metti in corso il 3" | `aggiorna_task` |
+| "Riapri il 12" | `riapri_task` |
+| "Elimina il 5" (chiede conferma) | `elimina_task` |
+| "Apri la dashboard" | `dashboard` |
+
+Priorità: `urgente`, `alta`, `media` (default), `bassa`. Stati: `aperto`, `in_corso`, `chiuso`.
+La categoria è libero testo (progetto o ambito): il server riusa la grafia di una categoria già
+esistente ("todo-mcp" → "Todo-MCP") per evitare doppioni. In Claude Code, se non la indichi, Claude
+la deduce dal progetto su cui stai lavorando.
+
+## Dashboard
+
+<http://localhost:8765> — attiva finché è aperto almeno un client Claude con il server `todo`
+(la prima istanza prende la porta, le altre subentrano entro pochi secondi se questa si chiude).
+Task raggruppati per categoria, filtri per categoria / priorità / testo, creazione, modifica,
+chiusura (cerchio a sinistra) e "in corso" (▶). Si aggiorna da sola ogni 10 s.
+
+### Finestra "Todo"
+
+Il collegamento **Todo** (menu Start e desktop, scorciatoia **Ctrl+Alt+T**) apre la dashboard in una
+finestra dedicata (Edge in modalità app) e, se il server non è attivo, lo avvia in background senza
+console. Da chat, "apri la dashboard" (tool `dashboard`) apre la stessa finestra.
+Per tenerla sempre a portata: clic destro sull'icona nella barra delle applicazioni → *Aggiungi alla barra*.
+
+Il collegamento esegue:
+
+```powershell
+uvw run --script %USERPROFILE%\progetti\todo-mcp\todo_mcp.py --app
+```
+
+Solo il server della dashboard, in primo piano (per debug): `uv run --script ... --dashboard`.
+
+## Registrazione
+
+Claude Code (scope utente, vale in tutti i progetti):
+
+```powershell
+claude mcp add --scope user todo -- uv run --script %USERPROFILE%\progetti\todo-mcp\todo_mcp.py
+```
+
+Claude Desktop, in `%APPDATA%\Claude\claude_desktop_config.json` sotto `mcpServers` (poi riavviare Desktop;
+meglio il percorso assoluto di `uv.exe`, che si ottiene con `(Get-Command uv).Source`):
+
+```json
+"todo": {
+  "command": "C:\\percorso\\di\\uv.exe",
+  "args": ["run", "--script", "C:\\Users\\<utente>\\progetti\\todo-mcp\\todo_mcp.py"]
+}
+```
+
+Variabili d'ambiente opzionali: `TODO_DB` (percorso DB), `TODO_DASHBOARD_PORT` (default 8765),
+`TODO_DASHBOARD=0` (non avviare la dashboard).
+
+## Backup
+
+Basta copiare `%USERPROFILE%\.todo-mcp\todo.db` (con Claude chiuso, o includendo i file `-wal`/`-shm`).
+
+## Pannello in Claude Code
+
+`claude-code-panel/` è un plugin di Claude Code che mostra i task aperti in un pannello accanto alla chat
+(comando `/todo`; nel pannello: ○ chiude un task, `a` progetto/tutti, `r` aggiorna, `d` apre la dashboard).
+Si apre da solo quando il nome della cartella di lavoro corrisponde a una categoria con task aperti.
+
+È installato a livello utente da un marketplace locale che punta alla cartella stessa:
+
+```powershell
+claude plugin marketplace add %USERPROFILE%\progetti\todo-mcp\claude-code-panel
+claude plugin install todo-panel@todo-local --scope user
+```
+
+Dopo una modifica ai file del pannello basta `/reload-plugins` in una sessione aperta (se il plugin è
+installato dal marketplace locale, prima `claude plugin update todo-panel@todo-local`: l'installazione è una copia).
+Il tasto `d` avvia `uvw` (Windows) o `uv` (macOS) su `~/progetti/todo-mcp/todo_mcp.py`; se lo script sta altrove,
+impostare la variabile d'ambiente `TODO_MCP_SCRIPT` con il suo percorso.
+
+## macOS
+
+Tutto funziona anche su Mac, salvo il collegamento "Todo" con Ctrl+Alt+T, che è solo di Windows
+(da chat basta dire "apri la dashboard"). La finestra dedicata usa Chrome o Edge se installati,
+altrimenti si apre una scheda del browser predefinito.
+
+```bash
+brew install uv
+mkdir -p ~/progetti && unzip todo-mcp.zip -d ~/progetti/todo-mcp
+claude mcp add --scope user todo -- uv run --script ~/progetti/todo-mcp/todo_mcp.py
+claude plugin marketplace add ~/progetti/todo-mcp/claude-code-panel
+claude plugin install todo-panel@todo-local --scope user
+```
+
+Claude Desktop: in `~/Library/Application Support/Claude/claude_desktop_config.json`, con il percorso
+assoluto di `uv` (da `which uv`, di solito `/opt/homebrew/bin/uv`):
+
+```json
+"todo": {
+  "command": "/opt/homebrew/bin/uv",
+  "args": ["run", "--script", "/Users/<utente>/progetti/todo-mcp/todo_mcp.py"]
+}
+```
+
+Il database sta in `~/.todo-mcp/todo.db`.

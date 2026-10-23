@@ -1,6 +1,10 @@
 # /// script
 # requires-python = ">=3.11"
 # dependencies = ["mcp>=1.20,<2", "starlette", "uvicorn"]
+#
+# [tool.uv]
+# # cryptography >= 49 non ha più wheel per i Mac Intel (e compilarla richiede Xcode e Rust)
+# constraint-dependencies = ["cryptography<49; sys_platform == 'darwin' and platform_machine == 'x86_64'"]
 # ///
 """Todo MCP: lista di attività condivisa tra Claude Desktop, Claude Code e una dashboard web locale.
 

@@ -4,6 +4,10 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.1.0/); versioni [Sem
 
 ## [Unreleased]
 
+### Corretto
+- Avvio su Mac Intel: `cryptography` vincolata sotto la 49 (le versioni successive non hanno
+  wheel per x86_64 e la compilazione richiede Xcode e Rust). Vincolo limitato a macOS x86_64.
+
 ## [0.1.0] - 2026-10-23
 
 ### Aggiunto

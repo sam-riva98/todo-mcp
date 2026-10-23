@@ -9,10 +9,10 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
       - name: Ruff
-        run: uvx ruff check todo_mcp.py
+        run: uvx ruff@0.17.2 check .
       - name: Compilazione
         run: uv run --python 3.11 --no-project python -m py_compile todo_mcp.py
       - name: JSON del plugin

@@ -1,0 +1,6 @@
+target-version = "py311"
+line-length = 120
+
+[lint]
+# Regole base (errori veri), esplicite così un aggiornamento di ruff non cambia cosa viene controllato
+select = ["E4", "E7", "E9", "F"]

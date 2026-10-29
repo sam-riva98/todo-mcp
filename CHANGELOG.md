@@ -4,6 +4,11 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.1.0/); versioni [Sem
 
 ## [Unreleased]
 
+### Modificato
+- Dashboard ridisegnata come lavagna Kanban (Da fare / In corso / Fatto) con i task su post-it
+  colorati per categoria: trascinamento tra le colonne per cambiare stato, dettaglio completo al click.
+  La colonna "Fatto" mostra gli ultimi 7 giorni, lo storico completo con "tutti i fatti".
+
 ## [0.1.1] - 2026-10-23
 
 ### Corretto

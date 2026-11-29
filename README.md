@@ -4,7 +4,7 @@ Lista personale delle attività, condivisa tra **Claude Desktop**, **Claude Code
 
 - `todo_mcp.py` — server MCP (stdio) + dashboard web in background
 - `dashboard.html` — pagina della dashboard
-- Dati: SQLite in `%USERPROFILE%\.todo-mcp\todo.db` (unico per tutti i client)
+- Dati: SQLite in `~/.todo-mcp/todo.db` (su Windows `%USERPROFILE%\.todo-mcp\todo.db`), unico per tutti i client
 - Runtime: [uv](https://docs.astral.sh/uv/); le dipendenze (`mcp<2`, `starlette`, `uvicorn`) sono dichiarate
   in testa allo script e uv crea l'ambiente da solo al primo avvio
 
@@ -33,7 +33,15 @@ la deduce dal progetto su cui stai lavorando.
 Lista delle sole cose da fare (i task "in corso" compresi), raggruppata per categoria; la barra a sinistra
 segnala urgente (rossa) e alta (ambra). Il cerchio chiude il task, un click sulla riga apre il dettaglio
 (modifica, chiusura, eliminazione). Filtri per categoria / priorità / testo, inserimento rapido.
+In fondo, *Completati negli ultimi 7 giorni* elenca i task chiusi di recente, con "Riapri".
 Si aggiorna da sola ogni 10 s.
+
+Tastiera: `j`/`k` (o le frecce, quando una riga ha il fuoco) per muoversi tra le righe, `x` chiude o riapre
+il task selezionato, `e` lo modifica, `Invio` apre il dettaglio, `n` nuova attività, `/` cerca.
+
+Il server accetta solo richieste rivolte a `localhost`/`127.0.0.1` sulla sua porta, con `Origin` assente
+o uguale alla dashboard, e scritture in JSON: le pagine di altri siti aperte nel browser non possono né
+leggere né creare task (che poi Claude leggerebbe con `lista_task`).
 
 ### Finestra "Todo"
 
@@ -73,7 +81,8 @@ Variabili d'ambiente opzionali: `TODO_DB` (percorso DB), `TODO_DASHBOARD_PORT` (
 
 ## Backup
 
-Basta copiare `%USERPROFILE%\.todo-mcp\todo.db` (con Claude chiuso, o includendo i file `-wal`/`-shm`).
+Basta copiare `~/.todo-mcp/todo.db` (`%USERPROFILE%\.todo-mcp\todo.db` su Windows) con Claude chiuso,
+o includendo i file `-wal`/`-shm`.
 
 ## Pannello in Claude Code
 
@@ -95,12 +104,10 @@ impostare la variabile d'ambiente `TODO_MCP_SCRIPT` con il suo percorso.
 
 ## macOS
 
-Tutto funziona anche su Mac, salvo il collegamento "Todo" con Ctrl+Alt+T, che è solo di Windows
-(da chat basta dire "apri la dashboard"). La finestra dedicata usa Chrome o Edge se installati,
-altrimenti si apre una scheda del browser predefinito.
+Tutto funziona anche su Mac; manca solo il collegamento "Todo" con Ctrl+Alt+T, che è di Windows.
 
 ```bash
-brew install uv
+brew install uv   # oppure: curl -LsSf https://astral.sh/uv/install.sh | sh
 git clone https://github.com/sam-riva98/todo-mcp.git ~/progetti/todo-mcp
 claude mcp add --scope user todo -- uv run --script ~/progetti/todo-mcp/todo_mcp.py
 claude plugin marketplace add ~/progetti/todo-mcp/claude-code-panel
@@ -118,6 +125,21 @@ assoluto di `uv` (da `which uv`, di solito `/opt/homebrew/bin/uv`):
 ```
 
 Il database sta in `~/.todo-mcp/todo.db`.
+
+**Finestra dedicata.** Come su Windows, `--app` apre la dashboard in una finestra di Chrome (o Edge) in
+modalità app, altrimenti in una scheda del browser predefinito; se il server non è attivo lo avvia e resta
+in esecuzione a servirlo. Da chat basta dire "apri la dashboard". Per averla a portata da terminale, in `~/.zshrc`:
+
+```bash
+alias todo='(uv run -q --script ~/progetti/todo-mcp/todo_mcp.py --app >/dev/null 2>&1 &)'
+```
+
+**Repo in un'altra cartella.** Gli esempi usano `~/progetti/todo-mcp`. Se il clone sta altrove, adatta i
+percorsi qui sopra e indica al pannello dove trovare lo script, in `~/.claude/settings.json`:
+
+```json
+"env": { "TODO_MCP_SCRIPT": "/Users/<utente>/percorso/todo-mcp/todo_mcp.py" }
+```
 
 ## Sviluppo
 

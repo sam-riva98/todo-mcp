@@ -132,10 +132,23 @@
   .scad.vicina { color: var(--ambra); }
   .scad.scaduta { color: var(--rosso); font-weight: 600; }
 
+  .riga.chiusa .spunta { background: var(--verde); border-color: var(--verde); color: var(--campo); }
+  .riga.chiusa .spunta:hover, .riga.chiusa .spunta:focus-visible { background: transparent; color: var(--verde); }
+  .riga.chiusa .titolo { text-decoration: line-through; color: var(--tenue); }
+  .riapri { flex: none; font: 600 12px var(--ui); color: var(--blu); padding: 3px 8px; border-radius: 6px; }
+  .riapri:hover, .riapri:focus-visible { background: var(--separatore); outline: none; }
+
+  .fatti { margin-top: 30px; }
+  .fatti > button { font: 500 12px var(--mono); color: var(--tenue); padding: 4px; }
+  .fatti > button:hover { color: var(--inchiostro); }
+  .fatti .righe { margin-top: 8px; box-shadow: none; }
+
   .vuota { margin-top: 40px; padding: 40px 20px; text-align: center; color: var(--tenue); border: 1.5px dashed var(--riga); border-radius: 12px; }
   .vuota b { display: block; font-size: 17px; color: var(--inchiostro); margin-bottom: 4px; }
 
-  .legenda { display: flex; gap: 18px; margin-top: 22px; padding: 0 4px; font: 11px var(--mono); color: var(--tenue); }
+  .piede { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 18px; margin-top: 22px; padding: 0 4px; font: 11px var(--mono); color: var(--tenue); }
+  .legenda { display: flex; gap: 18px; }
+  .tasti kbd { font: 10.5px var(--mono); color: var(--inchiostro); border: 1px solid var(--riga); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; margin-right: 2px; }
   .legenda span::before { content: ""; display: inline-block; width: 3px; height: 11px; border-radius: 2px; margin-right: 7px; vertical-align: -1px; background: var(--c); }
 
   .errore-carico { margin-top: 18px; padding: 14px 18px; border-radius: 12px; background: var(--campo); border: 1px solid var(--rosso); }
@@ -203,7 +216,7 @@
     .pagina { padding-top: 18px; }
     .cerca { max-width: none; }
     .riga { padding: 11px 12px 11px 14px; gap: 10px; }
-    .icone { display: none; }
+    .icone, .tasti { display: none; }
     .campi { grid-template-columns: 1fr; }
     .foglio { padding: 20px 18px 18px; }
   }
@@ -243,7 +256,14 @@
 
   <div class="errore-carico" id="errore-carico" hidden><p>La dashboard non riesce a leggere i task.</p><small></small></div>
   <div id="lista"></div>
-  <div class="legenda" id="legenda" aria-hidden="true"><span style="--c:var(--rosso)">urgente</span><span style="--c:var(--ambra)">alta</span></div>
+  <section class="fatti" id="fatti" hidden>
+    <button type="button" id="fatti-apri" aria-controls="fatti-lista"></button>
+    <ul class="righe" id="fatti-lista"></ul>
+  </section>
+  <footer class="piede">
+    <div class="legenda" id="legenda" aria-hidden="true"><span style="--c:var(--rosso)">urgente</span><span style="--c:var(--ambra)">alta</span></div>
+    <div class="tasti"><kbd>j</kbd><kbd>k</kbd>muovi · <kbd>x</kbd>fatto · <kbd>e</kbd>modifica · <kbd>n</kbd>nuova · <kbd>/</kbd>cerca</div>
+  </footer>
 </main>
 
 <dialog id="dlg">
@@ -286,13 +306,14 @@
 const PRIO = { urgente: 1, alta: 2, media: 3, bassa: 4 };
 const MARGINE = { urgente: "!!!", alta: "!!", media: "!", bassa: "·" };
 const NUMERI = ["nessuna", "una", "due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove", "dieci", "undici", "dodici"];
+const FATTI_RECENTI = 7;  // giorni in cui un task completato resta in "Completati", da cui si può riaprire
 const ICONA = {
   link: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>`,
   note: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h9"/></svg>`,
   spunta: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>`,
 };
-const st = { task: [], categorie: [], categoria: null, priorita: "", aperto: null, visti: new Set() };
-try { st.categoria = localStorage.getItem("todo.categoria"); } catch {}
+const st = { task: [], categorie: [], categoria: null, priorita: "", aperto: null, fuoco: null, fatti: false, visti: new Set() };
+try { st.categoria = localStorage.getItem("todo.categoria"); st.fatti = localStorage.getItem("todo.fatti") === "1"; } catch {}
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -318,10 +339,7 @@ async function carica() {
     st.task = d.task; st.categorie = d.categorie;
     $("errore-carico").hidden = true;
     disegna();
-    if (st.aperto && $("dlg").open && !$("vista").hidden) {
-      const t = trova(st.aperto);
-      t && t.stato !== "chiuso" ? dettaglio(t) : $("dlg").close();
-    }
+    if (st.aperto && $("dlg").open && !$("vista").hidden) trova(st.aperto) ? dettaglio(trova(st.aperto)) : $("dlg").close();
   } catch (e) {
     $("errore-carico").hidden = false;
     $("errore-carico").querySelector("small").textContent = e.message;
@@ -430,11 +448,16 @@ function disegna() {
   $("rapido-testo").placeholder = st.categoria ? `Aggiungi un'attività in ${st.categoria}…` : "Aggiungi un'attività…";
   anteprima();
 
+  // la riga col fuoco (o quella indicata da chi ha appena chiuso un task) lo ritrova dopo il ridisegno
+  const fuoco = st.fuoco ?? document.activeElement?.closest?.(".riga")?.dataset.id;
+  st.fuoco = null;
+
   const testo = $("cerca").value.trim().toLowerCase();
-  const visibili = aperti.filter(t =>
+  const passa = t =>
     (!st.categoria || t.categoria === st.categoria) &&
     (!st.priorita || t.priorita === st.priorita) &&
-    (!testo || [t.titolo, t.descrizione, t.riferimento, t.categoria].join(" ").toLowerCase().includes(testo)));
+    (!testo || [t.titolo, t.descrizione, t.riferimento, t.categoria].join(" ").toLowerCase().includes(testo));
+  const visibili = aperti.filter(passa);
   visibili.sort((a, b) => PRIO[a.priorita] - PRIO[b.priorita]
     || (a.scadenza || "9999").localeCompare(b.scadenza || "9999") || a.id - b.id);
 
@@ -445,9 +468,20 @@ function disegna() {
     : `<div class="vuota">${!aperti.length
         ? `<b>Niente da fare.</b>Scrivi qui sopra o chiedi a Claude di “mettere a piano” qualcosa.`
         : `<b>Nessun risultato.</b>Nessuna attività corrisponde ai filtri.`}</div>`;
-  $("legenda").hidden = !visibili.some(t => PRIO[t.priorita] <= 2);
+  $("legenda").style.visibility = visibili.some(t => PRIO[t.priorita] <= 2) ? "" : "hidden";
+
+  const da = new Date(); da.setDate(da.getDate() - FATTI_RECENTI);
+  const fatti = st.task.filter(t => t.stato === "chiuso" && (t.chiuso_il || "") >= iso(da) && passa(t))
+    .sort((a, b) => (b.chiuso_il || "").localeCompare(a.chiuso_il || ""));
+  $("fatti").hidden = !fatti.length;
+  $("fatti-apri").textContent = `${st.fatti ? "▾" : "▸"} Completati negli ultimi ${FATTI_RECENTI} giorni · ${fatti.length}`;
+  $("fatti-apri").setAttribute("aria-expanded", st.fatti);
+  $("fatti-lista").hidden = !st.fatti;
+  $("fatti-lista").innerHTML = st.fatti ? fatti.map(riga).join("") : "";
+
   // l'animazione d'ingresso solo per le righe appena comparse, non a ogni aggiornamento
-  for (const t of visibili) st.visti.add(t.id);
+  for (const t of [...visibili, ...fatti]) st.visti.add(t.id);
+  if (fuoco) document.querySelector(`.riga[data-id="${fuoco}"]`)?.focus({ preventScroll: true });
 }
 
 function ordinaCategorie() {
@@ -458,17 +492,22 @@ function ordinaCategorie() {
 }
 
 function riga(t) {
-  let scad = "";
-  if (t.scadenza) {
+  const chiuso = t.stato === "chiuso";
+  let coda = "";
+  if (chiuso) {
+    const il = t.chiuso_il ? new Date(t.chiuso_il).toLocaleDateString("it-IT", { day: "numeric", month: "short" }) : "";
+    coda = `<span class="scad">${esc(il)}</span><button class="riapri" type="button">Riapri</button>`;
+  } else if (t.scadenza) {
     const g = traGiorni(t.scadenza);
-    scad = `<span class="scad ${g < 0 ? "scaduta" : g <= 2 ? "vicina" : ""}" title="scadenza ${esc(t.scadenza)}">${esc(quando(t.scadenza))}</span>`;
+    coda = `<span class="scad ${g < 0 ? "scaduta" : g <= 2 ? "vicina" : ""}" title="scadenza ${esc(t.scadenza)}">${esc(quando(t.scadenza))}</span>`;
   }
   const icone = (t.descrizione ? ICONA.note : "") + (t.riferimento ? ICONA.link : "");
   const nuovo = st.visti.has(t.id) ? "" : " nuovo";
-  return `<li class="riga ${t.priorita}${nuovo}" data-id="${t.id}" tabindex="0">
-    <button class="spunta" type="button" title="Segna come fatto" aria-label="Segna come fatto: ${esc(t.titolo)}">${ICONA.spunta}</button>
+  const azione = chiuso ? "Riapri" : "Segna come fatto";
+  return `<li class="riga ${chiuso ? "chiusa" : t.priorita}${nuovo}" data-id="${t.id}" tabindex="0">
+    <button class="spunta" type="button" title="${azione}" aria-label="${azione}: ${esc(t.titolo)}">${ICONA.spunta}</button>
     <span class="titolo">${esc(t.titolo)}</span>
-    ${icone ? `<span class="icone">${icone}</span>` : ""}${scad}</li>`;
+    ${icone ? `<span class="icone">${icone}</span>` : ""}${coda}</li>`;
 }
 
 /* ------------------------------------------------------------------ dettaglio */
@@ -489,13 +528,16 @@ function dettaglio(t) {
   if (t.origine) campi.push(["Origine", esc(t.origine)]);
   campi.push(["Creato", esc(breve(t.creato_il))]);
   if (t.aggiornato_il && t.aggiornato_il !== t.creato_il) campi.push(["Aggiornato", esc(breve(t.aggiornato_il))]);
+  if (t.stato === "chiuso" && t.chiuso_il) campi.push(["Completato", esc(breve(t.chiuso_il))]);
   $("d-campi").innerHTML = campi.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
 
-  $("d-note").textContent = t.descrizione || "";
-  $("d-note").hidden = !t.descrizione;
+  const note = [t.descrizione, t.stato === "chiuso" && t.nota_chiusura ? `✓ ${t.nota_chiusura}` : ""].filter(Boolean).join("\n\n");
+  $("d-note").textContent = note;
+  $("d-note").hidden = !note;
 
   $("d-azioni").innerHTML = [
-    `<button class="tasto fatto" data-az="fatto">✓ Fatto</button>`,
+    t.stato === "chiuso" ? `<button class="tasto primario" data-az="riapri">Riapri</button>`
+      : `<button class="tasto fatto" data-az="fatto">✓ Fatto</button>`,
     `<button class="tasto" data-az="modifica">Modifica</button>`,
     `<button class="tasto via" data-az="elimina">Elimina</button>`,
   ].join("");
@@ -527,6 +569,7 @@ $("d-azioni").addEventListener("click", async ev => {
     return;
   }
   if (az === "fatto") { $("dlg").close(); chiudi(t); }
+  if (az === "riapri") { $("dlg").close(); cambiaStato(t, "aperto"); }
 });
 
 $("form").addEventListener("submit", async ev => {
@@ -541,7 +584,11 @@ $("annulla").onclick = () => { const t = trova(st.aperto); t ? dettaglio(t) : $(
 $("chiudi").onclick = () => $("dlg").close();
 // click sul fondale scuro: chiude
 $("dlg").addEventListener("click", ev => { if (ev.target === $("dlg")) $("dlg").close(); });
-$("dlg").addEventListener("close", () => { st.aperto = null; });
+// alla chiusura il fuoco torna sulla riga del task, che nel frattempo può essere stata ridisegnata
+$("dlg").addEventListener("close", () => {
+  document.querySelector(`.riga[data-id="${st.aperto}"]`)?.focus({ preventScroll: true });
+  st.aperto = null;
+});
 
 /* ------------------------------------------------------------------ chiusura */
 let timerAvviso;
@@ -562,30 +609,43 @@ async function cambiaStato(t, stato) {
   try {
     await api("PATCH", `/api/task/${t.id}`, { stato });
     if (stato === "chiuso") avviso(`Fatto: ${t.titolo}`, () => { const x = trova(t.id); if (x) cambiaStato(x, prima); });
+    else if (prima === "chiuso") avviso(`Riaperto: ${t.titolo}`);
   } catch (e) { t.stato = prima; avviso(e.message); }
   await carica();
 }
 
 function chiudi(t) {
   const li = $("lista").querySelector(`.riga[data-id="${t.id}"]`);
+  // se la riga aveva il fuoco, passa alla successiva (o alla precedente) invece di perdersi
+  if (li && li === document.activeElement) {
+    const tutte = righe(), i = tutte.indexOf(li);
+    st.fuoco = (tutte[i + 1] || tutte[i - 1])?.dataset.id ?? null;
+  }
   if (!li || matchMedia("(prefers-reduced-motion: reduce)").matches) return cambiaStato(t, "chiuso");
   li.classList.add("fatta");
   setTimeout(() => cambiaStato(t, "chiuso"), 320);
 }
+const alterna = t => t.stato === "chiuso" ? cambiaStato(t, "aperto") : chiudi(t);
 
-const lista = $("lista");
-lista.addEventListener("click", ev => {
-  const li = ev.target.closest(".riga");
-  const t = li && trova(Number(li.dataset.id));
-  if (!t) return;
-  if (ev.target.closest(".spunta")) chiudi(t);
-  else dettaglio(t);
-});
-lista.addEventListener("keydown", ev => {
-  if (ev.target.classList.contains("riga") && (ev.key === "Enter" || ev.key === " ")) {
-    ev.preventDefault();
-    dettaglio(trova(Number(ev.target.dataset.id)));
-  }
+for (const contenitore of [$("lista"), $("fatti-lista")]) {
+  contenitore.addEventListener("click", ev => {
+    const li = ev.target.closest(".riga");
+    const t = li && trova(Number(li.dataset.id));
+    if (!t) return;
+    if (ev.target.closest(".spunta, .riapri")) alterna(t);
+    else dettaglio(t);
+  });
+  contenitore.addEventListener("keydown", ev => {
+    if (ev.target.classList.contains("riga") && (ev.key === "Enter" || ev.key === " ")) {
+      ev.preventDefault();
+      dettaglio(trova(Number(ev.target.dataset.id)));
+    }
+  });
+}
+$("fatti-apri").addEventListener("click", () => {
+  st.fatti = !st.fatti;
+  try { localStorage.setItem("todo.fatti", st.fatti ? "1" : "0"); } catch {}
+  disegna();
 });
 
 /* ------------------------------------------------------------------ filtri */
@@ -605,10 +665,29 @@ $("filtro").addEventListener("click", ev => {
 });
 $("cerca").addEventListener("input", disegna);
 
+/* ------------------------------------------------------------------ tastiera */
+const righe = () => [...document.querySelectorAll(".riga")].filter(r => r.offsetParent);
+
 document.addEventListener("keydown", ev => {
   if ($("dlg").open || ev.ctrlKey || ev.metaKey || ev.altKey || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
-  if (ev.key === "n") { ev.preventDefault(); $("rapido-testo").focus(); }
-  if (ev.key === "/") { ev.preventDefault(); $("cerca").focus(); }
+  const li = document.activeElement.closest(".riga");
+  const t = li && trova(Number(li.dataset.id));
+  // le frecce muovono tra le righe solo se una ha già il fuoco: altrimenti scorrono la pagina
+  const tasto = (li && { ArrowDown: "j", ArrowUp: "k" }[ev.key]) || ev.key;
+  if (tasto === "n") { ev.preventDefault(); $("rapido-testo").focus(); }
+  else if (tasto === "/") { ev.preventDefault(); $("cerca").focus(); }
+  else if (tasto === "j" || tasto === "k") {
+    const tutte = righe();
+    if (!tutte.length) return;
+    ev.preventDefault();
+    const i = tutte.indexOf(li);
+    const prossima = i < 0 ? tutte[tasto === "j" ? 0 : tutte.length - 1]
+      : tutte[Math.min(Math.max(i + (tasto === "j" ? 1 : -1), 0), tutte.length - 1)];
+    prossima.focus();
+    prossima.scrollIntoView({ block: "nearest" });
+  }
+  else if (tasto === "x" && t) { ev.preventDefault(); alterna(t); }
+  else if (tasto === "e" && t) { ev.preventDefault(); dettaglio(t); modifica(t); }
 });
 
 // le attività aggiunte o chiuse dalle chat compaiono da sole

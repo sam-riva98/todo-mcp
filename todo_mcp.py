@@ -421,6 +421,25 @@ def _dashboard_app():
     def errore(e, codice=400):
         return JSONResponse({"errore": str(e)}, status_code=codice)
 
+    host_ammessi = {f"localhost:{DASHBOARD_PORT}", f"127.0.0.1:{DASHBOARD_PORT}"}
+    origini_ammesse = {f"http://{h}" for h in host_ammessi}
+
+    def protetta(gestore):
+        """Accetta solo richieste della dashboard stessa (o di client locali senza Origin, come il pannello).
+        Blocca le pagine di altri siti aperte nel browser: senza questi controlli potrebbero creare task
+        con una POST text/plain, o leggerli via DNS rebinding, e quei titoli finirebbero poi davanti a Claude."""
+        async def controllata(request):
+            if request.headers.get("host") not in host_ammessi:
+                return errore("Host non ammesso", 403)
+            origine = request.headers.get("origin")
+            if origine is not None and origine not in origini_ammesse:
+                return errore("Origine non ammessa", 403)
+            tipo = request.headers.get("content-type", "").split(";")[0].strip().lower()
+            if request.method in ("POST", "PATCH") and tipo != "application/json":
+                return errore("Serve Content-Type: application/json", 415)
+            return await gestore(request)
+        return controllata
+
     async def pagina(request):
         # riletta a ogni richiesta: una modifica alla pagina si vede senza riavviare il server
         return HTMLResponse(Path(__file__).with_name("dashboard.html").read_text(encoding="utf-8"))
@@ -455,11 +474,11 @@ def _dashboard_app():
         return JSONResponse(t)
 
     return Starlette(routes=[
-        Route("/", pagina),
-        Route("/api/task", api_lista, methods=["GET"]),
-        Route("/api/task", api_crea, methods=["POST"]),
-        Route("/api/task/{id:int}", api_modifica, methods=["PATCH"]),
-        Route("/api/task/{id:int}", api_elimina, methods=["DELETE"]),
+        Route("/", protetta(pagina)),
+        Route("/api/task", protetta(api_lista), methods=["GET"]),
+        Route("/api/task", protetta(api_crea), methods=["POST"]),
+        Route("/api/task/{id:int}", protetta(api_modifica), methods=["PATCH"]),
+        Route("/api/task/{id:int}", protetta(api_elimina), methods=["DELETE"]),
     ])
 
 

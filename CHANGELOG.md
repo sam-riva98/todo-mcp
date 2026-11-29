@@ -4,6 +4,18 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.1.0/); versioni [Sem
 
 ## [Unreleased]
 
+### Aggiunto
+- Dashboard: sezione *Completati negli ultimi 7 giorni* (chiusa di default) da cui riaprire un task;
+  il dettaglio di un task chiuso mostra data e nota di chiusura e il tasto "Riapri".
+- Dashboard: scorciatoie da tastiera `j`/`k` (e frecce) per muoversi, `x` chiude/riapre, `e` modifica.
+- README: istruzioni macOS per la finestra dedicata (`--app`), alias da terminale e `TODO_MCP_SCRIPT`.
+
+### Sicurezza
+- La dashboard accetta solo richieste con `Host` locale, `Origin` assente o della dashboard stessa e,
+  per le scritture, `Content-Type: application/json`. Prima una pagina di un altro sito aperta nel browser
+  poteva creare task con una POST `text/plain` (e leggerli via DNS rebinding), e quei titoli arrivavano
+  poi a Claude tramite `lista_task`.
+
 ## [0.2.0] - 2026-11-29
 
 ### Aggiunto

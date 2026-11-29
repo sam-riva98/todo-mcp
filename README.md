@@ -30,9 +30,10 @@ la deduce dal progetto su cui stai lavorando.
 
 <http://localhost:8765> — attiva finché è aperto almeno un client Claude con il server `todo`
 (la prima istanza prende la porta, le altre subentrano entro pochi secondi se questa si chiude).
-Lavagna Kanban (Da fare / In corso / Fatto) con un post-it per task, colorato per categoria:
-si trascina tra le colonne per cambiarne lo stato, un click apre il dettaglio (modifica, chiusura,
-eliminazione). Filtri per categoria / priorità / testo, inserimento rapido. Si aggiorna da sola ogni 10 s.
+Lista delle sole cose da fare (i task "in corso" compresi), raggruppata per categoria; la barra a sinistra
+segnala urgente (rossa) e alta (ambra). Il cerchio chiude il task, un click sulla riga apre il dettaglio
+(modifica, chiusura, eliminazione). Filtri per categoria / priorità / testo, inserimento rapido.
+Si aggiorna da sola ogni 10 s.
 
 ### Finestra "Todo"
 

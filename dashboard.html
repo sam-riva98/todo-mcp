@@ -4,55 +4,41 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Todo</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='6' width='52' height='52' rx='3' fill='%23ffe866' transform='rotate(-4 32 32)'/%3E%3Cpath d='M20 34l9 9 16-20' fill='none' stroke='%23222' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='26' fill='%2324855a'/%3E%3Cpath d='M20 33l8 8 16-18' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Kalam:wght@400;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   :root {
     --sfondo: #e7e9ec;
-    --cornice: linear-gradient(180deg, #d4d8dd, #a9afb6 55%, #c3c8ce);
-    --lavagna: #fbfcfc;
-    --lavagna-ombra: inset 0 2px 10px rgba(0, 0, 0, .08);
-    --riflesso: rgba(255, 255, 255, .7);
     --inchiostro: #1d2125;
     --tenue: #66707a;
-    --riga: #cfd4da;
-    --pennarello: #23324a;
+    --riga: #d9dde2;
+    --separatore: #eceef1;
     --rosso: #d23a2a;
     --ambra: #d9770b;
     --verde: #24855a;
     --blu: #2459c9;
     --campo: #ffffff;
-    --ombra: 0 1px 2px rgba(0, 0, 0, .06), 0 12px 30px -18px rgba(20, 30, 40, .45);
-    /* colori dei post-it: uno per categoria */
-    --p0: #ffe866; --p1: #ffb3c8; --p2: #a9dcff; --p3: #b9eb9c;
-    --p4: #ffc68a; --p5: #d7c4ff; --p6: #99ead2; --p7: #ffd0b3;
-    --carta-inchiostro: #262019;
-    --marker: "Permanent Marker", "Marker Felt", "Comic Sans MS", cursive;
-    --mano: "Kalam", "Bradley Hand", "Comic Sans MS", cursive;
+    --sopra: #f6f7f9;
+    --ombra: 0 1px 2px rgba(0, 0, 0, .05), 0 10px 28px -20px rgba(20, 30, 40, .45);
     --ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
     --mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --sfondo: #15181c;
-      --cornice: linear-gradient(180deg, #4a5058, #2c3138 55%, #3c424a);
-      --lavagna: #22262b;
-      --lavagna-ombra: inset 0 2px 14px rgba(0, 0, 0, .45);
-      --riflesso: rgba(255, 255, 255, .035);
       --inchiostro: #e8ebee;
       --tenue: #98a1ab;
-      --riga: #3a4048;
-      --pennarello: #c9d6ee;
+      --riga: #343a42;
+      --separatore: #2a2f36;
       --rosso: #ff6f5e;
       --ambra: #f5a04a;
       --verde: #6fd1a0;
       --blu: #7fa6ff;
-      --campo: #1b1e22;
-      --ombra: 0 12px 30px -16px rgba(0, 0, 0, .8);
-      --p0: #e9d65e; --p1: #e6a2b5; --p2: #98c6e6; --p3: #a7d48d;
-      --p4: #e6b27c; --p5: #c1b0e6; --p6: #8ad3bd; --p7: #e6bba1;
+      --campo: #1f2328;
+      --sopra: #262b31;
+      --ombra: 0 10px 28px -18px rgba(0, 0, 0, .8);
     }
   }
 
@@ -63,31 +49,32 @@
   button { cursor: pointer; background: none; border: 0; padding: 0; }
   [hidden] { display: none !important; }
 
+  .pagina { max-width: 760px; margin: 0 auto; padding: 28px 16px 80px; }
+
   /* ---------------------------------------------------------------- testata */
-  .testata { max-width: 1600px; margin: 0 auto; padding: 22px clamp(16px, 3vw, 40px) 0; }
-  .riga-alta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px; }
-  .marchio { font: 34px/1 var(--marker); color: var(--pennarello); transform: rotate(-2deg); }
-  .marchio i { color: var(--rosso); font-style: normal; }
+  .riga-alta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
+  .marchio { font: 800 26px/1 var(--ui); letter-spacing: -.03em; }
+  .marchio i { color: var(--verde); font-style: normal; }
   .data { font: 500 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--tenue); }
-  h1 { flex-basis: 100%; font: 700 clamp(20px, 2.4vw, 26px)/1.2 var(--ui); letter-spacing: -.02em; margin: 10px 0 16px; }
+  h1 { flex-basis: 100%; font: 600 clamp(19px, 2.4vw, 23px)/1.25 var(--ui); letter-spacing: -.02em; margin: 12px 0 18px; }
   h1 em { font-style: normal; color: var(--rosso); }
 
-  .comandi { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 20px; align-items: start; }
   .rapido {
     display: flex; align-items: center; gap: 10px; background: var(--campo);
-    border: 1px solid var(--riga); border-radius: 12px; padding: 10px 10px 10px 14px; box-shadow: var(--ombra);
+    border: 1px solid var(--riga); border-radius: 12px; padding: 9px 9px 9px 14px; box-shadow: var(--ombra);
   }
-  .rapido::before { content: "+"; font: 22px/1 var(--marker); color: var(--tenue); }
+  .rapido::before { content: "+"; font: 300 24px/1 var(--ui); color: var(--tenue); }
   .rapido input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 16px; }
   .rapido input::placeholder { color: var(--tenue); }
-  .rapido button { font: 600 12px var(--ui); color: var(--carta-inchiostro); background: var(--p0); padding: 7px 12px; border-radius: 8px; }
+  .rapido button { font: 600 12px var(--ui); color: #fff; background: var(--verde); padding: 7px 12px; border-radius: 8px; }
+  @media (prefers-color-scheme: dark) { .rapido button { color: #0f1a14; } }
   .rapido:focus-within { border-color: var(--blu); }
   .anteprima { min-height: 22px; padding: 6px 4px 0 38px; display: flex; flex-wrap: wrap; gap: 4px 16px; font: 11.5px var(--mono); color: var(--tenue); }
   .anteprima span b { color: var(--inchiostro); font-weight: 500; }
   .anteprima .aiuto code { color: var(--inchiostro); }
 
-  .strumenti { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding-top: 4px; }
-  .cerca { display: flex; align-items: center; gap: 8px; background: var(--campo); border: 1px solid var(--riga); border-radius: 10px; padding: 7px 10px; width: 220px; }
+  .strumenti { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 14px; }
+  .cerca { display: flex; align-items: center; gap: 8px; background: var(--campo); border: 1px solid var(--riga); border-radius: 10px; padding: 6px 10px; flex: 1; min-width: 160px; max-width: 260px; }
   .cerca svg { flex: none; color: var(--tenue); }
   .cerca input { border: 0; outline: 0; background: transparent; width: 100%; font-size: 14px; }
   .cerca:focus-within { border-color: var(--blu); }
@@ -95,167 +82,105 @@
   .filtro button { padding: 4px 9px; border-radius: 7px; color: var(--tenue); }
   .filtro button:hover { color: var(--inchiostro); }
   .filtro button.attivo { background: var(--inchiostro); color: var(--campo); }
-  .interruttore { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--tenue); cursor: pointer; user-select: none; }
-  .interruttore input { appearance: none; width: 30px; height: 17px; border-radius: 99px; border: 1px solid var(--tenue); position: relative; margin: 0; cursor: pointer; flex: none; }
-  .interruttore input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 11px; height: 11px; border-radius: 50%; background: var(--tenue); transition: transform .2s; }
-  .interruttore input:checked { border-color: var(--verde); }
-  .interruttore input:checked::after { transform: translateX(13px); background: var(--verde); }
 
-  .categorie { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 18px; }
+  .categorie { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 6px; }
   .categorie button {
-    display: flex; align-items: center; gap: 7px; padding: 5px 11px 5px 8px; border-radius: 99px;
-    background: var(--campo); border: 1px solid var(--riga); font-size: 13px; color: var(--tenue); transition: color .15s, border-color .15s;
+    padding: 4px 11px; border-radius: 99px; background: transparent; border: 1px solid var(--riga);
+    font-size: 13px; color: var(--tenue); transition: color .15s, border-color .15s, background .15s;
   }
-  .categorie button:hover { color: var(--inchiostro); }
-  .categorie button.attivo { color: var(--inchiostro); border-color: var(--inchiostro); font-weight: 600; }
-  .categorie .pallino { width: 14px; height: 14px; border-radius: 3px; background: var(--c, var(--riga)); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12); transform: rotate(-6deg); }
-  .categorie .c { font: 11px var(--mono); }
+  .categorie button:hover { color: var(--inchiostro); background: var(--campo); }
+  .categorie button.attivo { color: var(--campo); background: var(--inchiostro); border-color: var(--inchiostro); font-weight: 600; }
+  .categorie .c { font: 11px var(--mono); opacity: .7; margin-left: 4px; }
 
-  /* ---------------------------------------------------------------- lavagna */
-  .cornice {
-    max-width: 1600px; margin: 0 clamp(8px, 2vw, 28px) 60px; padding: 12px; border-radius: 14px;
-    background: var(--cornice); box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .5);
+  /* ---------------------------------------------------------------- lista */
+  .gruppo { margin-top: 26px; }
+  .gruppo h2 {
+    display: flex; align-items: center; gap: 10px; margin: 0 0 8px; padding: 0 4px;
+    font: 700 11.5px/1 var(--ui); letter-spacing: .1em; text-transform: uppercase; color: var(--tenue);
   }
-  @media (min-width: 1660px) { .cornice { margin-left: auto; margin-right: auto; } }
-  .lavagna {
-    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); min-height: calc(100vh - 290px);
-    border-radius: 6px; background: var(--lavagna); box-shadow: var(--lavagna-ombra);
-    /* riflessi e aloni di cancellino */
-    background-image:
-      radial-gradient(ellipse 40% 18% at 22% 8%, var(--riflesso), transparent 70%),
-      radial-gradient(ellipse 30% 12% at 70% 62%, rgba(120, 140, 170, .05), transparent 70%),
-      radial-gradient(ellipse 25% 10% at 35% 85%, rgba(120, 140, 170, .045), transparent 70%);
-  }
-  .colonna { position: relative; padding: 18px 16px 28px; min-width: 0; transition: background .15s; }
-  .colonna + .colonna { border-left: 2px dashed color-mix(in srgb, var(--pennarello) 22%, transparent); }
-  .colonna.sopra { background: color-mix(in srgb, var(--blu) 7%, transparent); }
-  .colonna h2 {
-    display: flex; align-items: baseline; gap: 10px; margin: 0 0 18px; padding: 0 4px;
-    font: 400 26px/1.1 var(--marker); color: var(--pennarello); letter-spacing: .01em;
-  }
-  .colonna[data-stato="in_corso"] h2 { color: var(--blu); }
-  .colonna[data-stato="chiuso"] h2 { color: var(--verde); }
-  .colonna h2 .conta {
-    font: 600 12px/1 var(--ui); color: var(--tenue); border: 1.5px solid currentColor; border-radius: 99px;
-    padding: 3px 8px; transform: translateY(-4px);
-  }
-  .postits { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 22px 18px; align-items: start; }
-  .vuota { grid-column: 1 / -1; padding: 30px 10px; text-align: center; font: 20px/1.3 var(--mano); color: var(--tenue); opacity: .7;
-           border: 2px dashed var(--riga); border-radius: 10px; }
-  .altri { grid-column: 1 / -1; justify-self: center; font: 12px var(--mono); color: var(--tenue); padding: 6px 12px; border-radius: 99px; border: 1px dashed var(--tenue); }
-  .altri:hover { color: var(--inchiostro); border-color: var(--inchiostro); }
+  .gruppo h2::after { content: ""; flex: 1; border-bottom: 1px dotted var(--riga); order: 1; }
+  .gruppo h2 .conta { order: 2; font: 500 11px var(--mono); letter-spacing: 0; }
+  .righe { list-style: none; margin: 0; padding: 0; background: var(--campo); border: 1px solid var(--riga); border-radius: 12px; box-shadow: var(--ombra); overflow: hidden; }
 
-  /* ---------------------------------------------------------------- post-it */
-  .postit {
-    --r: 0deg;
-    position: relative; aspect-ratio: 1 / 1; min-height: 150px; padding: 18px 14px 10px; display: flex; flex-direction: column;
-    background: linear-gradient(170deg, color-mix(in srgb, var(--c) 92%, white) 0%, var(--c) 30%, color-mix(in srgb, var(--c) 90%, black) 100%);
-    color: var(--carta-inchiostro); transform: rotate(var(--r)); cursor: pointer; outline: none;
-    box-shadow: 0 1px 1px rgba(0, 0, 0, .12), 0 10px 14px -10px rgba(0, 0, 0, .45), 6px 14px 18px -14px rgba(0, 0, 0, .35);
-    border-bottom-right-radius: 26px 6px;
-    transition: transform .18s ease, box-shadow .18s ease, opacity .2s;
+  .riga {
+    position: relative; display: flex; align-items: center; gap: 12px; padding: 11px 14px 11px 16px; cursor: pointer; outline: none;
+    transition: background .12s, opacity .25s, transform .25s;
   }
-  .postit.nuovo { animation: attacca .35s ease both; }
-  .postit:hover, .postit:focus-visible {
-    transform: rotate(0) translateY(-3px) scale(1.03); z-index: 2;
-    box-shadow: 0 2px 3px rgba(0, 0, 0, .12), 0 22px 26px -14px rgba(0, 0, 0, .5);
-  }
-  .postit:focus-visible { box-shadow: 0 0 0 3px var(--blu), 0 22px 26px -14px rgba(0, 0, 0, .5); }
-  .postit.trascinato { opacity: .35; }
-  /* nastro adesivo (media e bassa) o puntina (urgente e alta) */
-  .postit::before {
-    content: ""; position: absolute; top: -9px; left: 50%; width: 64px; height: 20px; transform: translateX(-50%) rotate(-3deg);
-    background: rgba(255, 255, 255, .45); border: 1px solid rgba(255, 255, 255, .5); box-shadow: 0 1px 2px rgba(0, 0, 0, .08);
-    backdrop-filter: blur(1px);
-  }
-  .postit.urgente::before, .postit.alta::before {
-    width: 16px; height: 16px; top: -6px; border-radius: 50%; border: 0; transform: translateX(-50%);
-    background: radial-gradient(circle at 35% 30%, #fff9 0 2px, transparent 3px), var(--puntina);
-    box-shadow: 0 3px 4px -1px rgba(0, 0, 0, .45);
-  }
-  .postit.urgente { --puntina: #e2382a; }
-  .postit.alta { --puntina: #f08c1a; }
-  .postit .cat { font: 600 10px/1 var(--ui); letter-spacing: .08em; text-transform: uppercase; opacity: .55;
-                 white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 6px; }
-  .postit .testo {
-    margin: 0; flex: 1; font: 700 18px/1.22 var(--mano); word-break: break-word;
-    display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden;
-  }
-  .postit footer { display: flex; align-items: center; gap: 8px; margin-top: 8px; font: 500 10.5px var(--mono); }
-  .postit footer .id { opacity: .5; }
-  .postit footer .prio { font-weight: 700; letter-spacing: -.06em; }
-  .postit.urgente footer .prio { color: #b3261a; }
-  .postit.alta footer .prio { color: #a65a00; }
-  .postit footer .scad { margin-left: auto; padding: 1px 6px; border-radius: 4px; background: rgba(0, 0, 0, .07); white-space: nowrap; }
-  .postit footer .scad.scaduta { background: #c62e1f; color: #fff; }
-  .postit footer .scad.vicina { background: rgba(217, 119, 11, .25); color: #7a3e00; }
-  .postit footer svg { width: 13px; height: 13px; opacity: .55; flex: none; }
-  .postit footer .scad + svg, .postit footer svg + svg { margin-left: -2px; }
-  .postit.chiuso { opacity: .62; filter: saturate(.6); }
-  .postit.chiuso .testo { text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: rgba(0, 0, 0, .45); }
-  .postit.chiuso::after {
-    content: "✓"; position: absolute; right: 10px; top: 8px; font: 28px/1 var(--marker); color: #1f7a4d; transform: rotate(8deg);
-  }
-  .postit.chiuso:hover { opacity: .95; }
+  .riga + .riga { border-top: 1px solid var(--separatore); }
+  .riga:hover { background: var(--sopra); }
+  .riga:focus-visible { background: var(--sopra); box-shadow: inset 0 0 0 2px var(--blu); }
+  .riga::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: var(--barra, transparent); }
+  .riga.urgente { --barra: var(--rosso); }
+  .riga.alta { --barra: var(--ambra); }
+  .riga.nuovo { animation: entra .3s ease both; }
+  .riga.fatta { opacity: 0; transform: translateX(12px); }
 
-  .errore-carico { padding: 18px 20px 14px; margin-bottom: 10px; text-align: center; border-radius: 6px; background: var(--lavagna); }
-  .errore-carico p { font: 30px/1.2 var(--marker); color: var(--pennarello); margin: 0 0 8px; }
+  .spunta {
+    flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--tenue); display: grid; place-items: center;
+    color: transparent; transition: border-color .15s, background .15s, color .15s;
+  }
+  .spunta svg { width: 12px; height: 12px; }
+  .spunta:hover, .spunta:focus-visible { border-color: var(--verde); color: var(--verde); outline: none; }
+  .riga.fatta .spunta { background: var(--verde); border-color: var(--verde); color: var(--campo); }
+
+  .titolo { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .riga.bassa .titolo { color: var(--tenue); }
+  .riga.fatta .titolo { text-decoration: line-through; color: var(--tenue); }
+  .icone { display: flex; gap: 6px; color: var(--tenue); flex: none; }
+  .icone svg { width: 14px; height: 14px; }
+  .scad { flex: none; font: 500 12px var(--mono); color: var(--tenue); white-space: nowrap; }
+  .scad.vicina { color: var(--ambra); }
+  .scad.scaduta { color: var(--rosso); font-weight: 600; }
+
+  .vuota { margin-top: 40px; padding: 40px 20px; text-align: center; color: var(--tenue); border: 1.5px dashed var(--riga); border-radius: 12px; }
+  .vuota b { display: block; font-size: 17px; color: var(--inchiostro); margin-bottom: 4px; }
+
+  .legenda { display: flex; gap: 18px; margin-top: 22px; padding: 0 4px; font: 11px var(--mono); color: var(--tenue); }
+  .legenda span::before { content: ""; display: inline-block; width: 3px; height: 11px; border-radius: 2px; margin-right: 7px; vertical-align: -1px; background: var(--c); }
+
+  .errore-carico { margin-top: 18px; padding: 14px 18px; border-radius: 12px; background: var(--campo); border: 1px solid var(--rosso); }
+  .errore-carico p { margin: 0 0 4px; font-weight: 600; color: var(--rosso); }
   .errore-carico small { font: 12px var(--mono); color: var(--tenue); }
-
-  .mensola { position: relative; height: 14px; margin: 10px 8% -4px; border-radius: 0 0 6px 6px;
-             background: linear-gradient(180deg, #b9bec5, #8d939b); box-shadow: 0 6px 10px -6px rgba(0, 0, 0, .5); }
-  .mensola i { position: absolute; bottom: 10px; height: 9px; width: 70px; border-radius: 3px 6px 6px 3px; background: #2b2f36; }
-  .mensola i::after { content: ""; position: absolute; right: -10px; top: 1px; width: 12px; height: 7px; border-radius: 0 4px 4px 0; background: var(--m); }
-  .mensola i:nth-child(1) { left: 12%; --m: #1f3d8f; } .mensola i:nth-child(2) { left: 19%; --m: #c42b1c; }
-  .mensola i:nth-child(3) { left: 26%; --m: #1d7a46; } .mensola i:nth-child(4) { right: 14%; width: 46px; height: 12px; background: #3a3f47; border-radius: 3px; }
-  .mensola i:nth-child(4)::after { display: none; }
 
   /* ---------------------------------------------------------------- dettaglio */
   dialog {
-    width: min(580px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 0; border: 0; border-radius: 2px 2px 34px 2px / 2px 2px 8px 2px;
-    background: linear-gradient(170deg, color-mix(in srgb, var(--c, var(--p0)) 92%, white), var(--c, var(--p0)) 35%);
-    color: var(--carta-inchiostro); box-shadow: 0 40px 80px -20px rgba(0, 0, 0, .55); overflow: visible;
+    width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 0; border: 1px solid var(--riga); border-radius: 14px;
+    background: var(--campo); color: var(--inchiostro); box-shadow: 0 40px 80px -20px rgba(0, 0, 0, .45);
   }
-  dialog::backdrop { background: rgba(20, 24, 30, .45); backdrop-filter: blur(3px); }
-  dialog[open] { animation: stacca .25s ease; }
-  dialog::before {
-    content: ""; position: absolute; top: -12px; left: 50%; width: 110px; height: 26px; transform: translateX(-50%) rotate(-2deg);
-    background: rgba(255, 255, 255, .5); border: 1px solid rgba(255, 255, 255, .55);
-  }
-  .foglio { padding: 26px 30px 22px; max-height: calc(100vh - 48px); overflow-y: auto; }
-  .d-testa { display: flex; align-items: center; gap: 10px; font: 600 11px var(--ui); letter-spacing: .08em; text-transform: uppercase; }
-  .d-testa .id { font: 500 12px var(--mono); letter-spacing: 0; opacity: .55; }
-  .d-testa .chiudi { margin-left: auto; font: 26px/1 var(--ui); opacity: .5; padding: 0 4px; }
-  .d-testa .chiudi:hover { opacity: 1; }
-  .d-titolo { font: 700 30px/1.15 var(--mano); margin: 10px 0 16px; word-break: break-word; }
+  dialog::backdrop { background: rgba(20, 24, 30, .4); backdrop-filter: blur(2px); }
+  dialog[open] { animation: apri .2s ease; }
+  .foglio { padding: 22px 26px 20px; max-height: calc(100vh - 48px); overflow-y: auto; }
+  .d-testa { display: flex; align-items: center; gap: 10px; font: 600 11px var(--ui); letter-spacing: .08em; text-transform: uppercase; color: var(--tenue); }
+  .d-testa .id { font: 500 12px var(--mono); letter-spacing: 0; }
+  .d-testa .chiudi { margin-left: auto; font: 24px/1 var(--ui); padding: 0 4px; }
+  .d-testa .chiudi:hover { color: var(--inchiostro); }
+  .d-titolo { font: 700 22px/1.25 var(--ui); letter-spacing: -.015em; margin: 10px 0 16px; word-break: break-word; }
   .d-campi { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 7px 18px; margin: 0; font-size: 14px; }
-  .d-campi dt { font: 600 10.5px/1.9 var(--ui); letter-spacing: .1em; text-transform: uppercase; opacity: .55; }
+  .d-campi dt { font: 600 10.5px/1.9 var(--ui); letter-spacing: .1em; text-transform: uppercase; color: var(--tenue); }
   .d-campi dd { margin: 0; word-break: break-word; }
-  .d-campi a { color: inherit; text-underline-offset: 3px; }
-  .d-campi .scaduta { color: #b3261a; font-weight: 600; }
-  .d-campi .vicina { color: #8a4600; font-weight: 600; }
-  .d-note { margin-top: 18px; padding-top: 14px; border-top: 1.5px dashed rgba(0, 0, 0, .2); font: 18px/1.45 var(--mano); white-space: pre-wrap; word-break: break-word; }
-  .d-note.chiusura { color: #1a6b43; }
+  .d-campi a { color: var(--blu); text-underline-offset: 3px; }
+  .d-campi .scaduta { color: var(--rosso); font-weight: 600; }
+  .d-campi .vicina { color: var(--ambra); font-weight: 600; }
+  .d-note { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--separatore); font-size: 14.5px; white-space: pre-wrap; word-break: break-word; }
   .d-azioni { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
-  .tasto { font: 600 13px var(--ui); padding: 8px 14px; border-radius: 8px; background: rgba(0, 0, 0, .08); }
-  .tasto:hover { background: rgba(0, 0, 0, .14); }
-  .tasto.primario { background: var(--carta-inchiostro); color: #fff; }
-  .tasto.primario:hover { background: #000; }
-  .tasto.fatto { background: #1f7a4d; color: #fff; }
-  .tasto.via { margin-left: auto; color: #a32418; background: transparent; }
-  .tasto.via:hover { background: rgba(163, 36, 24, .1); }
+  .tasto { font: 600 13px var(--ui); padding: 8px 14px; border-radius: 8px; background: var(--sopra); border: 1px solid var(--riga); }
+  .tasto:hover { border-color: var(--tenue); }
+  .tasto.primario { background: var(--inchiostro); border-color: var(--inchiostro); color: var(--campo); }
+  .tasto.fatto { background: var(--verde); border-color: var(--verde); color: var(--campo); }
+  .tasto.via { margin-left: auto; color: var(--rosso); background: transparent; border-color: transparent; }
+  .tasto.via:hover { border-color: var(--rosso); }
 
   .campi { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; margin-top: 14px; }
-  .campi label { display: grid; gap: 3px; font: 600 10.5px var(--ui); letter-spacing: .1em; text-transform: uppercase; opacity: .85; }
+  .campi label { display: grid; gap: 4px; font: 600 10.5px var(--ui); letter-spacing: .1em; text-transform: uppercase; color: var(--tenue); }
   .campi .intero { grid-column: 1 / -1; }
   .campi input, .campi select, .campi textarea {
-    font: 16px var(--ui); letter-spacing: 0; text-transform: none; color: var(--carta-inchiostro);
-    background: rgba(255, 255, 255, .45); border: 1px solid rgba(0, 0, 0, .18); border-radius: 6px; padding: 7px 9px; outline: 0;
+    font: 15px var(--ui); letter-spacing: 0; text-transform: none; color: var(--inchiostro);
+    background: var(--sopra); border: 1px solid var(--riga); border-radius: 8px; padding: 7px 9px; outline: 0;
   }
-  .campi input[name="titolo"] { font: 700 20px var(--mano); }
-  .campi textarea { min-height: 90px; resize: vertical; font: 17px/1.4 var(--mano); }
-  .campi input:focus, .campi select:focus, .campi textarea:focus { border-color: var(--carta-inchiostro); background: rgba(255, 255, 255, .7); }
-  .errore { color: #a32418; font: 12px var(--mono); min-height: 18px; margin-top: 10px; }
+  .campi input[name="titolo"] { font-weight: 600; font-size: 16px; }
+  .campi textarea { min-height: 90px; resize: vertical; }
+  .campi input:focus, .campi select:focus, .campi textarea:focus { border-color: var(--blu); }
+  .errore { color: var(--rosso); font: 12px var(--mono); min-height: 18px; margin-top: 10px; }
   .bottoni { display: flex; justify-content: flex-end; gap: 8px; }
 
   /* ---------------------------------------------------------------- avviso */
@@ -270,47 +195,35 @@
   .avviso span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .avviso button { font: 600 12px var(--ui); color: var(--sfondo); padding: 6px 10px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--sfondo) 40%, transparent); flex: none; }
 
-  kbd { font: 11px var(--mono); border: 1px solid var(--riga); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; }
-
-  @keyframes attacca { from { opacity: 0; transform: rotate(var(--r)) translateY(-8px) scale(.96); } }
-  @keyframes stacca { from { opacity: 0; transform: translateY(12px) rotate(-1.5deg) scale(.97); } }
+  @keyframes entra { from { opacity: 0; transform: translateY(-4px); } }
+  @keyframes apri { from { opacity: 0; transform: translateY(8px) scale(.98); } }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
-  @media (max-width: 1000px) {
-    .lavagna { grid-template-columns: 1fr; min-height: 0; }
-    .colonna + .colonna { border-left: 0; border-top: 2px dashed color-mix(in srgb, var(--pennarello) 22%, transparent); }
-    .comandi { grid-template-columns: 1fr; }
-  }
   @media (max-width: 560px) {
-    .testata { padding: 16px 16px 0; }
-    .cornice { margin: 0 8px 40px; padding: 7px; }
-    .colonna { padding: 14px 10px 22px; }
-    .postits { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
-    .postit { padding: 16px 10px 8px; min-height: 0; }
-    .postit .testo { font-size: 16px; }
-    .cerca { width: 100%; }
+    .pagina { padding-top: 18px; }
+    .cerca { max-width: none; }
+    .riga { padding: 11px 12px 11px 14px; gap: 10px; }
+    .icone { display: none; }
     .campi { grid-template-columns: 1fr; }
-    .foglio { padding: 22px 18px 18px; }
-    .mensola { display: none; }
+    .foglio { padding: 20px 18px 18px; }
   }
 </style>
 </head>
 <body>
-<header class="testata">
-  <div class="riga-alta">
-    <div class="marchio">Todo<i>.</i></div>
-    <span class="data" id="data"></span>
-    <h1 id="frase">&nbsp;</h1>
-  </div>
-
-  <div class="comandi">
-    <div>
-      <form class="rapido" id="rapido" autocomplete="off">
-        <input id="rapido-testo" placeholder="Attacca un nuovo post-it…" aria-label="Nuova attività">
-        <button type="submit">Attacca ↵</button>
-      </form>
-      <div class="anteprima" id="anteprima"></div>
+<main class="pagina">
+  <header>
+    <div class="riga-alta">
+      <div class="marchio">Todo<i>.</i></div>
+      <span class="data" id="data"></span>
+      <h1 id="frase">&nbsp;</h1>
     </div>
+
+    <form class="rapido" id="rapido" autocomplete="off">
+      <input id="rapido-testo" placeholder="Aggiungi un'attività…" aria-label="Nuova attività">
+      <button type="submit">Aggiungi ↵</button>
+    </form>
+    <div class="anteprima" id="anteprima"></div>
+
     <div class="strumenti">
       <label class="cerca">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -323,22 +236,15 @@
         <button data-p="media" title="media">!</button>
         <button data-p="bassa" title="bassa">·</button>
       </div>
-      <label class="interruttore"><input id="mostra-chiusi" type="checkbox"> tutti i fatti</label>
     </div>
-  </div>
 
-  <nav class="categorie" id="categorie" aria-label="Categorie"></nav>
-</header>
+    <nav class="categorie" id="categorie" aria-label="Categorie"></nav>
+  </header>
 
-<div class="cornice">
-  <div class="errore-carico" id="errore-carico" hidden><p>La lavagna non risponde.</p><small></small></div>
-  <div class="lavagna" id="lavagna">
-    <section class="colonna" data-stato="aperto"><h2>Da fare <span class="conta"></span></h2><div class="postits"></div></section>
-    <section class="colonna" data-stato="in_corso"><h2>In corso <span class="conta"></span></h2><div class="postits"></div></section>
-    <section class="colonna" data-stato="chiuso"><h2>Fatto <span class="conta"></span></h2><div class="postits"></div></section>
-  </div>
-  <div class="mensola" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-</div>
+  <div class="errore-carico" id="errore-carico" hidden><p>La dashboard non riesce a leggere i task.</p><small></small></div>
+  <div id="lista"></div>
+  <div class="legenda" id="legenda" aria-hidden="true"><span style="--c:var(--rosso)">urgente</span><span style="--c:var(--ambra)">alta</span></div>
+</main>
 
 <dialog id="dlg">
   <div class="foglio">
@@ -348,7 +254,6 @@
       <div class="d-titolo" id="d-titolo"></div>
       <dl class="d-campi" id="d-campi"></dl>
       <div class="d-note" id="d-note"></div>
-      <div class="d-note chiusura" id="d-chiusura"></div>
       <div class="d-azioni" id="d-azioni"></div>
     </div>
 
@@ -363,12 +268,7 @@
           </select>
         </label>
         <label>Scadenza <input name="scadenza" type="date"></label>
-        <label>Stato
-          <select name="stato">
-            <option value="aperto">da fare</option><option value="in_corso">in corso</option><option value="chiuso">fatto</option>
-          </select>
-        </label>
-        <label class="intero">Riferimento <input name="riferimento" placeholder="#123, URL…" autocomplete="off"></label>
+        <label>Riferimento <input name="riferimento" placeholder="#123, URL…" autocomplete="off"></label>
         <label class="intero">Note <textarea name="descrizione"></textarea></label>
       </div>
       <div class="errore" id="errore"></div>
@@ -385,14 +285,13 @@
 <script>
 const PRIO = { urgente: 1, alta: 2, media: 3, bassa: 4 };
 const MARGINE = { urgente: "!!!", alta: "!!", media: "!", bassa: "·" };
-const STATO = { aperto: "da fare", in_corso: "in corso", chiuso: "fatto" };
 const NUMERI = ["nessuna", "una", "due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove", "dieci", "undici", "dodici"];
-const FATTI_RECENTI = 7;  // giorni in cui un post-it chiuso resta in "Fatto" senza mostrare lo storico
 const ICONA = {
   link: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>`,
   note: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h9"/></svg>`,
+  spunta: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>`,
 };
-const st = { task: [], categorie: [], categoria: null, priorita: "", aperto: null, trascina: null, visti: new Set() };
+const st = { task: [], categorie: [], categoria: null, priorita: "", aperto: null, visti: new Set() };
 try { st.categoria = localStorage.getItem("todo.categoria"); } catch {}
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -402,6 +301,8 @@ const traGiorni = s => Math.round((new Date(s + "T00:00") - new Date(oggi() + "T
 const parla = n => NUMERI[n] ?? String(n);
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const trova = id => st.task.find(t => t.id === id);
+// la dashboard mostra solo ciò che resta da fare: "in corso" conta come "da fare"
+const daFare = () => st.task.filter(t => t.stato !== "chiuso");
 
 async function api(metodo, url, corpo) {
   const r = await fetch(url, { method: metodo, headers: { "Content-Type": "application/json" },
@@ -415,28 +316,17 @@ async function carica() {
   try {
     const d = await api("GET", "/api/task");
     st.task = d.task; st.categorie = d.categorie;
-    assegnaColori();
     $("errore-carico").hidden = true;
     disegna();
-    if (st.aperto && $("dlg").open && !$("vista").hidden) trova(st.aperto) ? dettaglio(trova(st.aperto)) : $("dlg").close();
+    if (st.aperto && $("dlg").open && !$("vista").hidden) {
+      const t = trova(st.aperto);
+      t && t.stato !== "chiuso" ? dettaglio(t) : $("dlg").close();
+    }
   } catch (e) {
     $("errore-carico").hidden = false;
     $("errore-carico").querySelector("small").textContent = e.message;
   }
 }
-
-/* ------------------------------------------------------------------ colori: uno per categoria */
-// assegnati in ordine di nascita della categoria (task più vecchio): distinti fino a 8 categorie
-// e stabili, perché una categoria nuova si aggiunge in fondo senza spostare le altre
-const colori = new Map();
-function assegnaColori() {
-  const nascita = new Map();
-  for (const t of st.task) nascita.set(t.categoria, Math.min(nascita.get(t.categoria) ?? Infinity, t.id));
-  colori.clear();
-  [...nascita].sort((a, b) => a[1] - b[1]).forEach(([c], i) => colori.set(c, `var(--p${i % 8})`));
-}
-const colore = categoria => colori.get(categoria) ?? "var(--p0)";
-const inclinazione = id => `${(((id * 37) % 9) - 4) * .5}deg`;
 
 /* ------------------------------------------------------------------ date */
 function quando(s) {
@@ -521,94 +411,77 @@ $("rapido").addEventListener("submit", async ev => {
 
 /* ------------------------------------------------------------------ disegno */
 function disegna() {
-  const aperti = st.task.filter(t => t.stato !== "chiuso");
+  const aperti = daFare();
   const urgenti = aperti.filter(t => PRIO[t.priorita] <= 2).length;
   const scaduti = aperti.filter(t => t.scadenza && t.scadenza < oggi()).length;
 
   $("data").textContent = new Date().toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
-  $("frase").innerHTML = !aperti.length ? "Lavagna pulita: niente in sospeso."
+  $("frase").innerHTML = !aperti.length ? "Tutto fatto: niente in sospeso."
     : `${cap(parla(aperti.length))} ${aperti.length === 1 ? "cosa da fare" : "cose da fare"}`
       + (scaduti ? `, <em>${parla(scaduti)} in ritardo</em>.`
          : urgenti ? `, <em>${parla(urgenti)} ${urgenti === 1 ? "urgente" : "urgenti"}</em>.` : ".");
 
-  if (st.categoria && !st.categorie.some(c => c.categoria === st.categoria)) st.categoria = null;
   const ordine = ordinaCategorie();
-  $("categorie").innerHTML = [`<button data-cat="" class="${st.categoria ? "" : "attivo"}">Tutte <span class="c">${aperti.length}</span></button>`]
-    .concat(ordine.map(c => `<button data-cat="${esc(c)}" class="${c === st.categoria ? "attivo" : ""}"><span class="pallino" style="--c:${colore(c)}"></span>${esc(c)} <span class="c">${aperti.filter(t => t.categoria === c).length}</span></button>`))
+  if (st.categoria && !ordine.includes(st.categoria)) st.categoria = null;
+  $("categorie").innerHTML = [`<button data-cat="" class="${st.categoria ? "" : "attivo"}">Tutte<span class="c">${aperti.length}</span></button>`]
+    .concat(ordine.map(c => `<button data-cat="${esc(c)}" class="${c === st.categoria ? "attivo" : ""}">${esc(c)}<span class="c">${aperti.filter(t => t.categoria === c).length}</span></button>`))
     .join("");
   $("cat-list").innerHTML = st.categorie.map(c => `<option value="${esc(c.categoria)}">`).join("");
-  $("rapido-testo").placeholder = st.categoria ? `Attacca un nuovo post-it in ${st.categoria}…` : "Attacca un nuovo post-it…";
+  $("rapido-testo").placeholder = st.categoria ? `Aggiungi un'attività in ${st.categoria}…` : "Aggiungi un'attività…";
   anteprima();
 
   const testo = $("cerca").value.trim().toLowerCase();
-  const visibili = st.task.filter(t =>
+  const visibili = aperti.filter(t =>
     (!st.categoria || t.categoria === st.categoria) &&
     (!st.priorita || t.priorita === st.priorita) &&
     (!testo || [t.titolo, t.descrizione, t.riferimento, t.categoria].join(" ").toLowerCase().includes(testo)));
+  visibili.sort((a, b) => PRIO[a.priorita] - PRIO[b.priorita]
+    || (a.scadenza || "9999").localeCompare(b.scadenza || "9999") || a.id - b.id);
 
-  for (const col of $("lavagna").querySelectorAll(".colonna")) {
-    const stato = col.dataset.stato;
-    let lista = visibili.filter(t => t.stato === stato);
-    let nascosti = 0;
-    if (stato === "chiuso") {
-      lista.sort((a, b) => (b.chiuso_il || "").localeCompare(a.chiuso_il || ""));
-      if (!$("mostra-chiusi").checked) {
-        const d = new Date(); d.setDate(d.getDate() - FATTI_RECENTI);
-        const recenti = lista.filter(t => (t.chiuso_il || "") >= iso(d));
-        nascosti = lista.length - recenti.length;
-        lista = recenti;
-      }
-    } else {
-      lista.sort((a, b) => PRIO[a.priorita] - PRIO[b.priorita]
-        || (a.scadenza || "9999").localeCompare(b.scadenza || "9999") || a.id - b.id);
-    }
-    col.querySelector(".conta").textContent = lista.length;
-    const vuota = { aperto: st.task.length ? "Niente qui. Ottimo!" : "Lavagna nuova: scrivi qui sopra o chiedi a Claude di “mettere a piano” qualcosa",
-                    in_corso: "Trascina qui ciò su cui stai lavorando", chiuso: "Trascina qui ciò che hai finito" }[stato];
-    col.querySelector(".postits").innerHTML = (lista.length ? lista.map(postit).join("") : `<div class="vuota">${vuota}</div>`)
-      + (nascosti ? `<button class="altri" data-az="storico">+ ${nascosti} più vecchi di ${FATTI_RECENTI} giorni</button>` : "");
-  }
-  // l'animazione d'ingresso solo per i post-it appena comparsi, non a ogni aggiornamento
+  const gruppi = ordine.map(c => [c, visibili.filter(t => t.categoria === c)]).filter(([, l]) => l.length);
+  $("lista").innerHTML = gruppi.length
+    ? gruppi.map(([c, l]) => `<section class="gruppo"><h2>${esc(c)}<span class="conta">${l.length}</span></h2>
+        <ul class="righe">${l.map(riga).join("")}</ul></section>`).join("")
+    : `<div class="vuota">${!aperti.length
+        ? `<b>Niente da fare.</b>Scrivi qui sopra o chiedi a Claude di “mettere a piano” qualcosa.`
+        : `<b>Nessun risultato.</b>Nessuna attività corrisponde ai filtri.`}</div>`;
+  $("legenda").hidden = !visibili.some(t => PRIO[t.priorita] <= 2);
+  // l'animazione d'ingresso solo per le righe appena comparse, non a ogni aggiornamento
   for (const t of visibili) st.visti.add(t.id);
 }
 
 function ordinaCategorie() {
-  // prima le categorie con più lavoro urgente
-  const peso = c => st.task.filter(t => t.categoria === c && t.stato !== "chiuso").reduce((s, t) => s + (5 - PRIO[t.priorita]) ** 2, 0);
-  return st.categorie.map(c => c.categoria).sort((a, b) => peso(b) - peso(a) || a.localeCompare(b));
+  // prima le categorie con più lavoro urgente; solo quelle con qualcosa da fare
+  const aperti = daFare();
+  const peso = c => aperti.filter(t => t.categoria === c).reduce((s, t) => s + (5 - PRIO[t.priorita]) ** 2, 0);
+  return [...new Set(aperti.map(t => t.categoria))].sort((a, b) => peso(b) - peso(a) || a.localeCompare(b));
 }
 
-function postit(t) {
-  const piede = [`<span class="id">#${t.id}</span>`];
-  if (PRIO[t.priorita] <= 2) piede.push(`<span class="prio" title="${t.priorita}">${MARGINE[t.priorita]}</span>`);
-  if (t.scadenza && t.stato !== "chiuso") {
+function riga(t) {
+  let scad = "";
+  if (t.scadenza) {
     const g = traGiorni(t.scadenza);
-    piede.push(`<span class="scad ${g < 0 ? "scaduta" : g <= 2 ? "vicina" : ""}" title="scadenza ${esc(t.scadenza)}">${esc(quando(t.scadenza))}</span>`);
-  } else if (t.stato === "chiuso" && t.chiuso_il) {
-    piede.push(`<span class="scad">${esc(new Date(t.chiuso_il).toLocaleDateString("it-IT", { day: "numeric", month: "short" }))}</span>`);
+    scad = `<span class="scad ${g < 0 ? "scaduta" : g <= 2 ? "vicina" : ""}" title="scadenza ${esc(t.scadenza)}">${esc(quando(t.scadenza))}</span>`;
   }
-  if (t.riferimento) piede.push(ICONA.link);
-  if (t.descrizione) piede.push(ICONA.note);
+  const icone = (t.descrizione ? ICONA.note : "") + (t.riferimento ? ICONA.link : "");
   const nuovo = st.visti.has(t.id) ? "" : " nuovo";
-  return `<article class="postit ${t.priorita} ${t.stato}${nuovo}" data-id="${t.id}" draggable="true" tabindex="0"
-    style="--c:${colore(t.categoria)};--r:${inclinazione(t.id)}" aria-label="${esc(t.titolo)}">
-    <div class="cat">${esc(t.categoria)}</div>
-    <p class="testo">${esc(t.titolo)}</p>
-    <footer>${piede.join("")}</footer></article>`;
+  return `<li class="riga ${t.priorita}${nuovo}" data-id="${t.id}" tabindex="0">
+    <button class="spunta" type="button" title="Segna come fatto" aria-label="Segna come fatto: ${esc(t.titolo)}">${ICONA.spunta}</button>
+    <span class="titolo">${esc(t.titolo)}</span>
+    ${icone ? `<span class="icone">${icone}</span>` : ""}${scad}</li>`;
 }
 
 /* ------------------------------------------------------------------ dettaglio */
 function dettaglio(t) {
   st.aperto = t.id;
-  $("dlg").style.setProperty("--c", colore(t.categoria));
   $("d-cat").textContent = t.categoria;
   $("d-id").textContent = `#${t.id}`;
   $("d-titolo").textContent = t.titolo;
 
-  const campi = [["Stato", esc(STATO[t.stato])], ["Priorità", `${MARGINE[t.priorita]} ${t.priorita}`]];
+  const campi = [["Priorità", `${MARGINE[t.priorita]} ${t.priorita}`]];
   if (t.scadenza) {
     const g = traGiorni(t.scadenza);
-    const cls = t.stato === "chiuso" ? "" : g < 0 ? "scaduta" : g <= 2 ? "vicina" : "";
+    const cls = g < 0 ? "scaduta" : g <= 2 ? "vicina" : "";
     campi.push(["Scadenza", `<span class="${cls}">${esc(new Date(t.scadenza + "T00:00").toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" }))} · ${esc(quando(t.scadenza))}</span>`]);
   }
   if (t.riferimento) campi.push(["Riferimento", /^https?:\/\//.test(t.riferimento)
@@ -616,18 +489,13 @@ function dettaglio(t) {
   if (t.origine) campi.push(["Origine", esc(t.origine)]);
   campi.push(["Creato", esc(breve(t.creato_il))]);
   if (t.aggiornato_il && t.aggiornato_il !== t.creato_il) campi.push(["Aggiornato", esc(breve(t.aggiornato_il))]);
-  if (t.chiuso_il) campi.push(["Fatto il", esc(breve(t.chiuso_il))]);
   $("d-campi").innerHTML = campi.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
 
   $("d-note").textContent = t.descrizione || "";
   $("d-note").hidden = !t.descrizione;
-  $("d-chiusura").textContent = t.nota_chiusura ? `✓ ${t.nota_chiusura}` : "";
-  $("d-chiusura").hidden = !(t.stato === "chiuso" && t.nota_chiusura);
 
   $("d-azioni").innerHTML = [
-    t.stato === "aperto" ? `<button class="tasto primario" data-az="in_corso">Inizia</button>` : "",
-    t.stato === "in_corso" ? `<button class="tasto" data-az="aperto">Metti in pausa</button>` : "",
-    t.stato !== "chiuso" ? `<button class="tasto fatto" data-az="chiuso">✓ Fatto</button>` : `<button class="tasto primario" data-az="aperto">Riapri</button>`,
+    `<button class="tasto fatto" data-az="fatto">✓ Fatto</button>`,
     `<button class="tasto" data-az="modifica">Modifica</button>`,
     `<button class="tasto via" data-az="elimina">Elimina</button>`,
   ].join("");
@@ -639,7 +507,7 @@ function dettaglio(t) {
 
 function modifica(t) {
   const f = $("form");
-  for (const campo of ["titolo", "categoria", "priorita", "scadenza", "stato", "riferimento", "descrizione"]) f[campo].value = t[campo] ?? "";
+  for (const campo of ["titolo", "categoria", "priorita", "scadenza", "riferimento", "descrizione"]) f[campo].value = t[campo] ?? "";
   $("errore").textContent = "";
   $("vista").hidden = true;
   f.hidden = false;
@@ -654,13 +522,11 @@ $("d-azioni").addEventListener("click", async ev => {
   if (az === "modifica") return modifica(t);
   if (az === "elimina") {
     if (!confirm(`Eliminare definitivamente “${t.titolo}”?\nPer le cose completate usa “Fatto”: restano nello storico.`)) return;
-    try { await api("DELETE", `/api/task/${t.id}`); $("dlg").close(); avviso("Post-it eliminato."); carica(); }
+    try { await api("DELETE", `/api/task/${t.id}`); $("dlg").close(); avviso("Attività eliminata."); carica(); }
     catch (e) { avviso(e.message); }
     return;
   }
-  if (az === "chiuso") $("dlg").close();
-  await sposta(t, az);
-  if ($("dlg").open) dettaglio(trova(t.id) || t);
+  if (az === "fatto") { $("dlg").close(); chiudi(t); }
 });
 
 $("form").addEventListener("submit", async ev => {
@@ -677,7 +543,7 @@ $("chiudi").onclick = () => $("dlg").close();
 $("dlg").addEventListener("click", ev => { if (ev.target === $("dlg")) $("dlg").close(); });
 $("dlg").addEventListener("close", () => { st.aperto = null; });
 
-/* ------------------------------------------------------------------ spostamenti */
+/* ------------------------------------------------------------------ chiusura */
 let timerAvviso;
 function avviso(testo, azione) {
   $("avviso-testo").textContent = testo;
@@ -688,64 +554,38 @@ function avviso(testo, azione) {
   timerAvviso = setTimeout(() => $("avviso").classList.remove("visibile"), azione ? 6000 : 3500);
 }
 
-async function sposta(t, stato) {
-  if (t.stato === stato) return;
+async function cambiaStato(t, stato) {
   const prima = t.stato;
-  // aggiornamento ottimistico: il post-it cambia colonna subito
+  // aggiornamento ottimistico: la riga sparisce (o ricompare) subito
   t.stato = stato;
-  if (stato === "chiuso") t.chiuso_il = new Date().toISOString().slice(0, 19);
   disegna();
   try {
     await api("PATCH", `/api/task/${t.id}`, { stato });
-    if (stato === "chiuso") avviso(`Fatto: ${t.titolo}`, () => { const x = trova(t.id); if (x) sposta(x, prima); });
-    else if (prima === "chiuso") avviso(`Riaperto: ${t.titolo}`);
-  } catch (e) { avviso(e.message); }
+    if (stato === "chiuso") avviso(`Fatto: ${t.titolo}`, () => { const x = trova(t.id); if (x) cambiaStato(x, prima); });
+  } catch (e) { t.stato = prima; avviso(e.message); }
   await carica();
 }
 
-const lavagna = $("lavagna");
-lavagna.addEventListener("click", ev => {
-  if (ev.target.closest("[data-az=storico]")) { $("mostra-chiusi").checked = true; return disegna(); }
-  const p = ev.target.closest(".postit");
-  if (p) dettaglio(trova(Number(p.dataset.id)));
-});
-lavagna.addEventListener("keydown", ev => {
-  const p = ev.target.closest(".postit");
-  if (p && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); dettaglio(trova(Number(p.dataset.id))); }
-});
+function chiudi(t) {
+  const li = $("lista").querySelector(`.riga[data-id="${t.id}"]`);
+  if (!li || matchMedia("(prefers-reduced-motion: reduce)").matches) return cambiaStato(t, "chiuso");
+  li.classList.add("fatta");
+  setTimeout(() => cambiaStato(t, "chiuso"), 320);
+}
 
-lavagna.addEventListener("dragstart", ev => {
-  const p = ev.target.closest(".postit");
-  if (!p) return;
-  st.trascina = Number(p.dataset.id);
-  ev.dataTransfer.effectAllowed = "move";
-  ev.dataTransfer.setData("text/plain", p.dataset.id);
-  requestAnimationFrame(() => p.classList.add("trascinato"));
+const lista = $("lista");
+lista.addEventListener("click", ev => {
+  const li = ev.target.closest(".riga");
+  const t = li && trova(Number(li.dataset.id));
+  if (!t) return;
+  if (ev.target.closest(".spunta")) chiudi(t);
+  else dettaglio(t);
 });
-lavagna.addEventListener("dragend", ev => {
-  ev.target.closest(".postit")?.classList.remove("trascinato");
-  for (const c of lavagna.querySelectorAll(".sopra")) c.classList.remove("sopra");
-  st.trascina = null;
-});
-lavagna.addEventListener("dragover", ev => {
-  const col = ev.target.closest(".colonna");
-  if (!col || st.trascina == null) return;
-  ev.preventDefault();
-  ev.dataTransfer.dropEffect = "move";
-  for (const c of lavagna.querySelectorAll(".colonna")) c.classList.toggle("sopra", c === col);
-});
-lavagna.addEventListener("dragleave", ev => {
-  const col = ev.target.closest(".colonna");
-  if (col && !col.contains(ev.relatedTarget)) col.classList.remove("sopra");
-});
-lavagna.addEventListener("drop", ev => {
-  const col = ev.target.closest(".colonna");
-  const t = trova(st.trascina);
-  if (!col || !t) return;
-  ev.preventDefault();
-  col.classList.remove("sopra");
-  st.trascina = null;
-  sposta(t, col.dataset.stato);
+lista.addEventListener("keydown", ev => {
+  if (ev.target.classList.contains("riga") && (ev.key === "Enter" || ev.key === " ")) {
+    ev.preventDefault();
+    dettaglio(trova(Number(ev.target.dataset.id)));
+  }
 });
 
 /* ------------------------------------------------------------------ filtri */
@@ -763,7 +603,7 @@ $("filtro").addEventListener("click", ev => {
   for (const x of $("filtro").children) x.classList.toggle("attivo", x === b);
   disegna();
 });
-for (const id of ["cerca", "mostra-chiusi"]) $(id).addEventListener("input", disegna);
+$("cerca").addEventListener("input", disegna);
 
 document.addEventListener("keydown", ev => {
   if ($("dlg").open || ev.ctrlKey || ev.metaKey || ev.altKey || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
@@ -773,9 +613,9 @@ document.addEventListener("keydown", ev => {
 
 // le attività aggiunte o chiuse dalle chat compaiono da sole
 setInterval(() => {
-  if (!$("dlg").open && st.trascina == null && document.visibilityState === "visible" && document.activeElement !== $("rapido-testo")) carica();
+  if (!$("dlg").open && document.visibilityState === "visible" && document.activeElement !== $("rapido-testo")) carica();
 }, 10000);
-window.addEventListener("focus", () => { if (!$("dlg").open && st.trascina == null) carica(); });
+window.addEventListener("focus", () => { if (!$("dlg").open) carica(); });
 carica();
 </script>
 </body>

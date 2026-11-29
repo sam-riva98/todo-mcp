@@ -146,7 +146,12 @@ percorsi qui sopra e indica al pannello dove trovare lo script, in `~/.claude/se
 - `main` è sempre funzionante: è la versione che usano Claude Desktop e Claude Code.
   Le modifiche piccole vanno direttamente su `main`; quelle lunghe o rischiose su un branch
   (`feat/...`, `fix/...`) da unire con una PR, così la CI gira prima del merge.
-- La CI (GitHub Actions) controlla `todo_mcp.py` con ruff, la sintassi e i JSON del plugin.
+- La CI (GitHub Actions) controlla il codice con ruff, la sintassi, i JSON del plugin e lancia i test.
+  In locale (ogni test usa un database temporaneo, mai `~/.todo-mcp/todo.db`):
+
+  ```bash
+  uv run --python 3.11 --no-project --with-requirements todo_mcp.py --with pytest --with httpx pytest -q tests
+  ```
 - Ogni modifica rilevante va in `CHANGELOG.md` sotto *Unreleased*.
 - Release: sposta le voci sotto una nuova versione nel changelog, aggiorna `version` in
   `claude-code-panel/.claude-plugin/plugin.json` se il pannello è cambiato, poi

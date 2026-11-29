@@ -125,11 +125,15 @@ def _categoria(conn, valore):
     return riga[0] if riga else nome
 
 
+class TaskInesistente(ValueError):
+    pass
+
+
 def leggi_task(task_id):
     with _db() as conn:
         riga = conn.execute("SELECT * FROM task WHERE id = ?", (task_id,)).fetchone()
     if not riga:
-        raise ValueError(f"Task #{task_id} inesistente")
+        raise TaskInesistente(f"Task #{task_id} inesistente")
     return _dict(riga)
 
 
@@ -447,9 +451,22 @@ def _dashboard_app():
     async def api_lista(request):
         return JSONResponse({"task": elenco_task(stato="tutti"), "categorie": elenco_categorie()})
 
-    async def api_crea(request):
-        dati = await request.json()
+    async def corpo(request):
+        """Il corpo JSON della richiesta: un oggetto con soli valori testuali (o null), altrimenti ValueError."""
         try:
+            dati = await request.json()
+        except ValueError:
+            raise ValueError("JSON non valido")
+        if not isinstance(dati, dict):
+            raise ValueError("Serve un oggetto JSON")
+        for campo, valore in dati.items():
+            if valore is not None and not isinstance(valore, str):
+                raise ValueError(f"Il campo {campo!r} deve essere un testo")
+        return dati
+
+    async def api_crea(request):
+        try:
+            dati = await corpo(request)
             t = crea_task(dati.get("titolo"), dati.get("categoria"), dati.get("priorita") or "media",
                           dati.get("descrizione", ""), dati.get("scadenza"), dati.get("riferimento", ""),
                           origine="dashboard")
@@ -458,10 +475,12 @@ def _dashboard_app():
         return JSONResponse(t, status_code=201)
 
     async def api_modifica(request):
-        dati = await request.json()
         try:
+            dati = await corpo(request)
             t = modifica_task(int(request.path_params["id"]), nota_chiusura=dati.pop("nota_chiusura", None),
                               **{k: v for k, v in dati.items() if k in CAMPI_MODIFICABILI})
+        except TaskInesistente as e:
+            return errore(e, 404)
         except ValueError as e:
             return errore(e)
         return JSONResponse(t)

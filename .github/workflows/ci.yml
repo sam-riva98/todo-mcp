@@ -17,5 +17,8 @@ jobs:
         run: uvx ruff@0.17.2 check .
       - name: Compilazione
         run: uv run --python 3.11 --no-project python -m py_compile todo_mcp.py
+      - name: Test
+        # le dipendenze sono quelle dichiarate in testa allo script, più pytest e il client HTTP di starlette
+        run: uv run --python 3.11 --no-project --with-requirements todo_mcp.py --with pytest --with httpx pytest -q tests
       - name: JSON del plugin
         run: for f in claude-code-panel/.claude-plugin/*.json claude-code-panel/hooks/hooks.json; do python3 -m json.tool "$f" > /dev/null; done

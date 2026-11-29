@@ -434,6 +434,7 @@ function disegna() {
   const scaduti = aperti.filter(t => t.scadenza && t.scadenza < oggi()).length;
 
   $("data").textContent = new Date().toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
+  segnala(aperti.length, scaduti > 0);
   $("frase").innerHTML = !aperti.length ? "Tutto fatto: niente in sospeso."
     : `${cap(parla(aperti.length))} ${aperti.length === 1 ? "cosa da fare" : "cose da fare"}`
       + (scaduti ? `, <em>${parla(scaduti)} in ritardo</em>.`
@@ -482,6 +483,18 @@ function disegna() {
   // l'animazione d'ingresso solo per le righe appena comparse, non a ogni aggiornamento
   for (const t of [...visibili, ...fatti]) st.visti.add(t.id);
   if (fuoco) document.querySelector(`.riga[data-id="${fuoco}"]`)?.focus({ preventScroll: true });
+}
+
+// titolo della scheda con il numero di cose da fare e pallino rosso sull'icona se qualcosa è scaduto:
+// si vede anche con la finestra in secondo piano
+function segnala(n, inRitardo) {
+  document.title = n ? `(${n}) Todo` : "Todo";
+  const icona = "data:image/svg+xml," + encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="#24855a"/>`
+    + `<path d="M20 33l8 8 16-18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`
+    + (inRitardo ? `<circle cx="50" cy="14" r="12" fill="#d23a2a" stroke="#fff" stroke-width="3"/>` : "") + `</svg>`);
+  const link = document.querySelector('link[rel="icon"]');
+  if (link.getAttribute("href") !== icona) link.setAttribute("href", icona);
 }
 
 function ordinaCategorie() {

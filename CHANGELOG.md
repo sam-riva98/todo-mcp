@@ -4,6 +4,16 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.1.0/); versioni [Sem
 
 ## [Unreleased]
 
+### Aggiunto
+- Dashboard: il titolo della scheda mostra quante cose ci sono da fare, "(5) Todo", e l'icona prende un
+  pallino rosso quando qualcosa è scaduto.
+- Test (`pytest`, in `tests/`) per il livello dati e per l'API della dashboard, compresi i controlli
+  contro le richieste da altri siti; girano nella CI.
+
+### Corretto
+- API della dashboard: un corpo che non è JSON valido, non è un oggetto o contiene campi non testuali
+  dava errore 500; ora risponde 400 con il motivo. Modificare un task inesistente dà 404 invece di 400.
+
 ## [0.3.0] - 2026-11-29
 
 ### Aggiunto

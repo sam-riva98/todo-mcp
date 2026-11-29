@@ -4,6 +4,8 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.1.0/); versioni [Sem
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-29
+
 ### Aggiunto
 - Dashboard: sezione *Completati negli ultimi 7 giorni* (chiusa di default) da cui riaprire un task;
   il dettaglio di un task chiuso mostra data e nota di chiusura e il tasto "Riapri".
@@ -41,7 +43,8 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.1.0/); versioni [Sem
 - Dashboard web su `localhost:8765`, con finestra dedicata (`--app`).
 - Plugin `todo-panel` per Claude Code (pannello laterale, comando `/todo`).
 
-[Unreleased]: https://github.com/sam-riva98/todo-mcp/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/sam-riva98/todo-mcp/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/sam-riva98/todo-mcp/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/sam-riva98/todo-mcp/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/sam-riva98/todo-mcp/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/sam-riva98/todo-mcp/releases/tag/v0.1.0
